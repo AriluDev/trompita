@@ -1,3 +1,5 @@
+name: trompita
+
 services:
 	postgres:
 		image: postgres:18.7-alpine3.24
@@ -13,6 +15,26 @@ services:
 			- postgres_data:/var/lib/postgresql/data
 			- ./bd/init:/docker-entrypoint-initdb.d:ro 
 
+	backend:
+		build:
+			context: ./backend
+			dockerfile: Dockerfile
+		container_name: backend
+		restart: unless-stopped
+		enviroment:
+			NODE_ENV: development
+			PORT: 3000
+			DB_HOST: postgress
+			DB_PORT: 5432
+			DB_USER: ${POSTGRES_USER}
+			DB_PASSWORD: ${POSTGRES_PASSWORD}
+			DB_NAME: ${POSTGRES_DB}
+		ports:
+			- "127.0.0.1:3000:3000"
+		volumes:
+			- ./backend:/app
+			- /app/node_modules
+		command: npm run dev
 volumes:
 	postgres_data:
 
