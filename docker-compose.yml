@@ -20,7 +20,7 @@ services:
       context: ./backend
       dockerfile: ../docker/Dockerfile
     container_name: backend
-    restar: unless-stopped
+    restart: unless-stopped
     environment:
       NODE_ENV: development
       PORT: 3000
