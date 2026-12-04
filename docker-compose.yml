@@ -18,7 +18,7 @@ services:
   backend:
     build:
       context: ./backend
-      dockerfile: ../docker/Dockerfile
+      dockerfile: ../docker/backend/Dockerfile
     container_name: backend
     restart: unless-stopped
     environment:
