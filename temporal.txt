@@ -19,3 +19,4 @@
 			- /app/node_modules
 		command: npm run dev
 
+Mi backend debe tener una transaccion para mis movimientos

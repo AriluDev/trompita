@@ -1,4 +1,3 @@
-
 CREATE TYPE MAGNITUDES AS ENUM (
     'Masa',
     'Volumen'
@@ -74,4 +73,3 @@ CREATE TABLE RECETA_PEDIDO (
     IdReceta int REFERENCES RECETA(Id) NOT NULL,
     IdPedido int REFERENCES PEDIDO(Id) NOT NULL
 );
-
