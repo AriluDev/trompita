@@ -15,5 +15,27 @@ services:
       - postgres_data:/var/lib/postgresql
       - ./bd/init:/docker-entrypoint-initdb.d:ro
 
+  backend:
+    build:
+      context: ./backend
+      dockerfile: ../docker/Dockerfile
+    container_name: backend
+    restar: unless-stopped
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: ${POSTGRES_DB}
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    depends_on:
+      - postgres
+
 volumes:
   postgres_data:

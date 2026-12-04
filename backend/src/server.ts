@@ -1,19 +1,7 @@
-import { createServer } from "node:http";
+import app from "./app.ts";
 
-const PORT = Number(process.env.PORT ?? 3000);
+const PORT = process.env.PORT;
 
-const server = createServer((req, res) => {
- res.setHeader("Content-Type", "application/json");
-
- res.end(
- 	JSON.stringify({
-		message: "Backend funcionando correctamente",
-		method: req.method,
-		url: req.url
- 	})
- );
+app.listen(PORT, "0.0.0.0", () => {
+	console.log(`Servidor escuchando en el puerto ${PORT}`);
 });
-
-server.listen(PORT, "0.0.0.0", () => {
-	console.log(`Servidor ejecutándose en el puerto ${PORT}`);
-}),
