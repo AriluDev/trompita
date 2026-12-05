@@ -1,8 +1,3 @@
-CREATE TYPE MAGNITUDES AS ENUM (
-    'Masa',
-    'Volumen'
-);
-
 CREATE TYPE ESTADOS AS ENUM (
     'Pendiente',
     'Empezado',
@@ -18,8 +13,7 @@ CREATE TYPE TIPO_MOVIMIENTO AS ENUM (
 CREATE TABLE UNIDAD_MEDIDA (
     Id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     Nombre varchar(10) NOT NULL UNIQUE,
-    Simbolo varchar(2) NOT NULL UNIQUE,
-    Magnitud MAGNITUDES
+    Simbolo varchar(2) NOT NULL UNIQUE
 );
 
 CREATE TABLE PEDIDO (

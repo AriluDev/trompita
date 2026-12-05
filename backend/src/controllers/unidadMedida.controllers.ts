@@ -55,14 +55,14 @@ export const obtenerUnidadMedida = async (
 	}
 };
 
-export const crearUnidadMedidaController= async (
+export const crearUnidadMedidaController = async (
 	req: Request,
 	res: Response
 ): Promise<void> => {
 	try {
-		const { nombre, simbolo, magnitud } = req.body;
+		const { nombre, simbolo } = req.body;
 
-		const unidadMedida: UnidadMedida = { nombre, simbolo, magnitud };
+		const unidadMedida: UnidadMedida = { nombre, simbolo };
 
 		const nuevaUnidadMedida = await crearUnidadMedida(unidadMedida);
 
@@ -75,6 +75,28 @@ export const crearUnidadMedidaController= async (
 
 		res.status(400).json({
 			mensaje: error instanceof Error ? error.message : "Error al crear la unidad de medida"
+		});
+	}
+};
+
+export const eliminarUnidadMedidaController = async (
+	req: Request,
+	res: Response
+): Promise<void> => {
+	try {
+		const { nombre } = req.params;
+
+		const respuesta = await eliminarUnidadMedida(nombre);
+
+		res.status(200).json({
+			mensaje: "Unidad de medida eliminada",
+			data: respuesta
+		});
+	} catch (error) {
+		console.error(error);
+
+		res.status(404).json({
+			mensaje: error instanceof Error ? error.message : "Error al tratar de eliminar la unidad de medida"
 		});
 	}
 };

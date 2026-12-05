@@ -4,7 +4,6 @@ export interface UnidadMedida {
 	id?: number;
 	nombre: string;
 	simbolo: string;
-	magnitud: "Masa" | "Volumen";
 }
 
 export const listarUnidadesMedida = async (): Promise<UnidadMedida[]> => {
@@ -24,10 +23,10 @@ export const buscarUnidadMedida = async (nombre: string): Promise<UnidadMedida |
 
 export const agregarUnidadMedida = async (unidadMedida: UnidadMedida): Promise<UnidadMedida> => {
 	const resultado = await pool.query(
-		`INSERT INTO UNIDAD_MEDIDA(Nombre, Simbolo, Magnitud)
-		 VALUES ($1, $2, $3)
+		`INSERT INTO UNIDAD_MEDIDA(Nombre, Simbolo)
+		 VALUES ($1, $2)
 		 RETURNING *`,
-		 [unidadMedida.nombre, unidadMedida.simbolo, unidadMedida.magnitud]
+		 [unidadMedida.nombre, unidadMedida.simbolo]
 	);
 
 	return resultado.rows[0];

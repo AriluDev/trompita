@@ -1,7 +1,7 @@
-INSERT INTO UNIDAD_MEDIDA (Nombre, Simbolo, Magnitud)
+INSERT INTO UNIDAD_MEDIDA (Nombre, Simbolo)
 VALUES
-	('Gramo', 'gr', 'Masa'),
-	('Mililitro', 'ml', 'Volumen');
+	('Gramo', 'gr'),
+	('Mililitro', 'ml');
 
 INSERT INTO PEDIDO (Estado, FechaEntrega)
 VALUES
