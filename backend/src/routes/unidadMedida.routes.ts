@@ -1,6 +1,6 @@
 import { Router } from "express";
 
-import { obtenerUnidadesMedida, obtenerUnidadMedida, crearUnidadMedidaController, eliminarUnidadMedidaController } from "../controllers"
+import { obtenerUnidadesMedida, obtenerUnidadMedida, crearUnidadMedidaController, eliminarUnidadMedidaController } from "../controllers";
 
 const router = Router();
 
