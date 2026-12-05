@@ -1,6 +1,9 @@
 import { Request, Response } from "express";
 
-import { listarUnidadesMedida, listarUnidadMedidaId } from "../models";
+import { listarUnidadesMedida, buscarUnidadMedida } from "../models";
+import { crearUnidadMedida, eliminarUnidadMedida } from "../services";
+
+import type { UnidadMedida } from "../models";
 
 export const obtenerUnidadesMedida = async (
 	req: Request,
@@ -22,14 +25,14 @@ export const obtenerUnidadesMedida = async (
 	}
 };
 
-export const obtenerUnidadMedidaId = async (
+export const obtenerUnidadMedida = async (
 	req: Request,
 	res: Response
 ): Promise<void> => {
 	try {
-		const { id } = req.params;
+		const nombre: string = req.params.nombre;
 
-		const unidadMedida = await listarUnidadMedidaId(Number(id));
+		const unidadMedida = await buscarUnidadMedida(nombre);
 
 		if (!unidadMedida) {
 			res.status(404).json({
@@ -48,6 +51,30 @@ export const obtenerUnidadMedidaId = async (
 
 		res.status(500).json({
 			mensaje: "Error al encontrar la unidad de medida"
+		});
+	}
+};
+
+export const crearUnidadMedidaController= async (
+	req: Request,
+	res: Response
+): Promise<void> => {
+	try {
+		const { nombre, simbolo, magnitud } = req.body;
+
+		const unidadMedida: UnidadMedida = { nombre, simbolo, magnitud };
+
+		const nuevaUnidadMedida = await crearUnidadMedida(unidadMedida);
+
+		res.status(201).json({
+			mensaje: "Unidad de medida creada",
+			data: nuevaUnidadMedida
+		});
+	} catch (error) {
+		console.error(error);
+
+		res.status(400).json({
+			mensaje: error instanceof Error ? error.message : "Error al crear la unidad de medida"
 		});
 	}
 };
