@@ -27,3 +27,4 @@ export const buscarPedidoId = async (id: number): Promise<Pedido | undefined> =>
 	
 	return resultado.rows[0];
 };
+
