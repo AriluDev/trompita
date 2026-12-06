@@ -1,9 +1,10 @@
 import { Router } from "express";
 
-import { listarLotesController } from "../controllers";
+import { listarLotesController, crearLoteController } from "../controllers";
 
 const router = Router();
 
 router.get("/", listarLotesController);
+router.post("/", crearLoteController);
 
 export default router;
