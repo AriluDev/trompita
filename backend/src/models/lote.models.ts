@@ -23,7 +23,7 @@ export const agregarLote = async (lote: Lote): Promise<Lote> => {
 };
 
 export const listarLotes = async (): Promise<Lote[]> => {
-	const resultado = await pool.query("SELECT * FROM LOTE ORDER BY ASC");
+	const resultado = await pool.query("SELECT * FROM LOTE ORDER BY Id ASC");
 
 	return resultado.rows;
 };

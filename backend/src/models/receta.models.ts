@@ -19,7 +19,7 @@ export const agregarReceta = async (receta: Receta, client: PoolClient): Promise
 };
 
 export const listarRecetas = async (): Promise<Receta[]> => {
-	const resultado = await pool.query("SELECT * FROM RECETA ORDER BY ASC");
+	const resultado = await pool.query("SELECT * FROM RECETA ORDER BY Id ASC");
 
 	return resultado.rows;
 };

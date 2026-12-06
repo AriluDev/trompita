@@ -24,7 +24,7 @@ export const agregarMovimiento = async (movimiento: Movimiento): Promise<Movimie
 };
 
 export const listarMovimientos = async (): Promise<Movimiento[]> => {
-	const resultado = await pool.query("SELECT * FROM MOVIMIENTO ORDER BY ASC");
+	const resultado = await pool.query("SELECT * FROM MOVIMIENTO ORDER BY Id ASC");
 
 	return resultado.rows;
 };

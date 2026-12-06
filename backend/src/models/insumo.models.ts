@@ -18,7 +18,7 @@ export const agregarInsumo = async (insumo: Insumo): Promise<Insumo> => {
 };
 
 export const listarInsumos = async (): Promise<Insumo[]> => {
-	const resultado = await pool.query("SELECT * FROM INSUMO ORDER BY ASC");
+	const resultado = await pool.query("SELECT * FROM INSUMO ORDER BY Id ASC");
 
 	return resultado.rows;
 };
