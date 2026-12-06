@@ -1,8 +1,8 @@
 import { pool } from "../config/database.js";
 import { agregarPedido } from "./pedido.models.js";
 
-import type { Pedido } from ".pedido.models.js";
-import type { PedidoRecetaDTO } from "../dtos/pedidoReceta.js";
+import type { Pedido } from "./pedido.models.js";
+import type { PedidoRecetaDTO } from "../dtos/pedidoReceta.dtos.js";
 
 export const agregarPedidoConRecetas = async (pedido: EntradaPedidoRecetaDTO): Promise<Pedido> => {
 	const client = await pool.connect();

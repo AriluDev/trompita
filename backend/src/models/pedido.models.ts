@@ -40,6 +40,33 @@ export const agregarPedido = async (pedido: Pedido, client: PoolClient): Promise
 	return resultado.rows[0];
 };
 
+export const actualizarPedido = async (id: number, pedido: Partial<Pedido>): Promise<Pedido> => {
+	const campos: string[] = [];
+	const valores: any[] = [];
+
+	if (pedido.estado !== undefined) {
+		valores.push(pedido.estado);
+		campos.push(`Estado = $${valores.length}`);
+	}
+
+	if (pedido.fechaEntrega!== undefined) {
+		valores.push(pedido.fechaEntrega);
+		campos.push(`FechaEntrega = $${valores.length}`);
+	}
+
+	valores.push(id);
+
+	const resultado = await pool.query(
+		`UPDATE PEDIDO 
+		 SET ${campos.join(", ")}
+		 WHERE Id = $${valores.length}
+		 RETURNING *`,
+		 valores
+	);
+
+	return resultado.rows[0];
+};
+
 export const quitarPedido = async (id: number): Promise<Pedido> => {
 	const resultado = await pool.query(
 		`DELETE FROM PEDIDO

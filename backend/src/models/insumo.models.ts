@@ -24,9 +24,36 @@ export const listarInsumos = async (): Promise<Insumo[]> => {
 };
 
 export const buscarInsumo = async (nombre: string): Promise<Insumo | undefined> => {
-	const reulstado = await pool.query(
+	const resultado = await pool.query(
 		"SELECT * FROM PEDIDO WHERE(Nombre) = LOWER($1)",
 		[nombre]
+	);
+
+	return resultado.rows[0];
+};
+
+export const actualizarInsumo = async (id: number, insumo: Partial<Insumo>): Promise<Insumo> => {
+	const campos: string[] = [];
+	const valores: any[] = [];
+
+	if (insumo.idUnidadMedida !== undefined) {
+		valores.push(insumo.idUnidadMedida);
+		campos.push(`IdUnidadMedida = $${valores.length}`);
+	}
+
+	if (insumo.nombre !== undefined) {
+		valores.push(insumo.nombre);
+		campos.push(`Nombre = $${valores.length}`);
+	}
+
+	valores.push(id);
+
+	const resultado = await pool.query(
+		`UPDATE INSUMO
+		 SET ${campos.join(", ")}
+		 WHERE Id = $${valores.length}
+		 RETURNING *`,
+		 valores
 	);
 
 	return resultado.rows[0];
