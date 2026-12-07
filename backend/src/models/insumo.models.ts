@@ -25,7 +25,7 @@ export const listarInsumos = async (): Promise<Insumo[]> => {
 
 export const buscarInsumo = async (nombre: string): Promise<Insumo | undefined> => {
 	const resultado = await pool.query(
-		"SELECT * FROM PEDIDO WHERE(Nombre) = LOWER($1)",
+		"SELECT * FROM INSUMO WHERE LOWER(Nombre) = LOWER($1)",
 		[nombre]
 	);
 
