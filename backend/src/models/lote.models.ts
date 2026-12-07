@@ -28,10 +28,10 @@ export const listarLotes = async (): Promise<Lote[]> => {
 	return resultado.rows;
 };
 
-export const buscarLote = async (codigo: string): Promise<Lote| undefined> => {
+export const buscarLote = async (id: number): Promise<Lote| undefined> => {
 	const resultado = await pool.query(
-		"SELECT * FROM LOTE WHERE(Codigo) = LOWER($1)",
-		[codigo]
+		"SELECT * FROM LOTE WHERE (Id) = $1",
+		[id]
 	);
 
 	return resultado.rows[0];
