@@ -5,12 +5,12 @@ import type { Lote, Insumo } from "../models";
 export const crearLoteService = async (lote: Lote): Promise<Lote> => {
 	const loteNormalizado: Lote = {
 		...lote,
-		idInsumo: lote.idInsumo.trim(),
+		idInsumo: lote.idInsumo,
 		fechaEntrada: lote.fechaEntrada.trim(),
 		fechaVencimiento: lote.fechaVencimiento.trim(),
-		cantidadInicial: lote.cantidadInicial.trim(),
-		stockActual: lote.stockActual.trim(),
-		stockMinimo: lote.stockMinimo.trim()
+		cantidadInicial: lote.cantidadInicial,
+		stockActual: lote.stockActual,
+		stockMinimo: lote.stockMinimo
 	};
 
 	const insumos: Insumo[] = await listarInsumos();

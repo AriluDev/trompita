@@ -16,7 +16,7 @@ export const agregarLote = async (lote: Lote): Promise<Lote> => {
 		`INSERT INTO LOTE(IdInsumo, FechaEntrada, FechaVencimiento, CantidadInicial, StockActual, StockMinimo)
 		 VALUES ($1, $2, $3, $4, $5, $6)
 		 RETURNING *`,
-		[lote.idInsumo, lote.fechaEntrada, lote.fechaVencimiento, lote.cantidadIncial, lote.stockActual, lote.stockMinimo]
+		[lote.idInsumo, lote.fechaEntrada, lote.fechaVencimiento, lote.cantidadInicial, lote.stockActual, lote.stockMinimo]
 	);
 
 	return resultado.rows[0];

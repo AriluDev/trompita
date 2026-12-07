@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 
 import { listarLotes } from "../models";
 
-import { crearLoteServices } from "../services";
+import { crearLoteService } from "../services";
 
 import type { Lote } from "../models";
 

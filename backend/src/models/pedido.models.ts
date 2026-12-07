@@ -49,7 +49,7 @@ export const actualizarPedido = async (id: number, pedido: Partial<Pedido>): Pro
 		campos.push(`Estado = $${valores.length}`);
 	}
 
-	if (pedido.fechaEntrega!== undefined) {
+	if (pedido.fechaEntrega !== undefined) {
 		valores.push(pedido.fechaEntrega);
 		campos.push(`FechaEntrega = $${valores.length}`);
 	}
