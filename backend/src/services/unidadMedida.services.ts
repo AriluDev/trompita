@@ -86,6 +86,11 @@ export const actualizarUnidadMedidaService = async (id: number, lote: Partial<Un
 		await validarSimbolo(unidadMedida.simbolo);
 		cambios.simbolo = unidadMedida.simbolo.trim();
 	}
+
+	const nombre = cambios.nombre ?? unidadMedidaActual.nombre;
+	const simbolo = cambios.simbolo ?? unidadMedidaActual.simbolo;
+
+	return await actualizarUnidadMedida(id, cambios);
 };
 
 export const eliminarUnidadMedida = async (id: number): Promise<UnidadMedida> => {
