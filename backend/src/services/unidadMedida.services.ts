@@ -1,4 +1,4 @@
-import { listarUnidadesMedida, buscarUnidadMedida, agregarUnidadMedida, quitarUnidadMedida } from "../models";
+import { listarUnidadesMedida, buscarUnidadMedida, agregarUnidadMedida, quitarUnidadMedida, actualizarUnidadMedida } from "../models";
 
 import type { UnidadMedida } from "../models";
 
@@ -61,7 +61,7 @@ export const crearUnidadMedida = async (unidadMedida: UnidadMedida): Promise<Uni
 	return await agregarUnidadMedida(unidadMedidaNormalizada);
 };
 
-export const actualizarUnidadMedidaService = async (id: number, lote: Partial<UnidadMedida>): Promise => {
+export const actualizarUnidadMedidaService = async (id: number, unidadMedida: Partial<UnidadMedida>): Promise => {
 	if (
 		unidadMedida.nombre === undefined &&
 		unidadMedida.simbolo === undefined
