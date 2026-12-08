@@ -1,1 +1,45 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+
+  /* Cacao: barra lateral y textos fuertes */
+  --color-cacao-950: #241311;
+  --color-cacao-900: #3b2420;
+  --color-cacao-700: #5c3d36;
+  --color-cacao-500: #8a6a62;
+  --color-cacao-300: #c9b5ae;
+
+  /* Frambuesa: acción principal */
+  --color-frambuesa-700: #8f2f48;
+  --color-frambuesa-600: #a73a55;
+  --color-frambuesa-500: #c04a67;
+  --color-frambuesa-100: #f9dde4;
+  --color-frambuesa-50: #fdf1f4;
+
+  /* Masa: fondos */
+  --color-masa-50: #faf6f3;
+  --color-masa-100: #f3ece7;
+  --color-masa-200: #e8ddd5;
+
+  --color-miel-100: #fbefd2;
+  --color-miel-700: #8a5a0b;
+  --color-menta-100: #dcf1e4;
+  --color-menta-700: #1f6b43;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-masa-50 font-sans text-cacao-900 antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-frambuesa-600);
+  outline-offset: 2px;
+}
