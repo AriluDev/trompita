@@ -126,15 +126,17 @@ export default function InventarioPage() {
 
   const filas = useMemo<FilaInventario[]>(
     () =>
-      productos.flatMap((producto) =>
-        producto.lotes.length > 0
-          ? producto.lotes.map((lote) => ({
-              key: `lote-${lote.id}`,
-              producto,
-              lote,
-            }))
-          : [{ key: `sin-lotes-${producto.id}`, producto, lote: null }],
-      ),
+      productos.flatMap((producto): FilaInventario[] => {
+        if (producto.lotes.length === 0) {
+          return [{ key: `sin-lotes-${producto.id}`, producto, lote: null }];
+        }
+
+        return producto.lotes.map((lote): FilaInventario => ({
+          key: `lote-${lote.id}`,
+          producto,
+          lote,
+        }));
+      }),
     [productos],
   );
 
