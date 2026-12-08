@@ -2,6 +2,28 @@ import { listarUnidadesMedida, buscarUnidadMedida, agregarUnidadMedida, quitarUn
 
 import type { UnidadMedida } from "../models";
 
+// VALIDACIONES
+const validarNombre = async (nombre: string): Promise<void> => {
+	const unidades: UnidadMedida[] = await listarUnidadesMedida();
+
+	const existe = unidades.some(
+		unidad => unidad.nombre.toLowerCase() === nombre.toLowerCase()
+	);
+
+	if (existe) { throw new Error("El nombre de cada unidad de medida debe ser único"); }
+};
+
+const validarSimbolo = async (simbolo: string): Promise<void> => {
+	const unidades: UnidadMedida[] = await listarUnidadesMedida();
+
+	const existe = unidades.some(
+		unidad => unidad.simbolo.toLowerCase() === simbolo.toLowerCase()
+	);
+
+	if (existe) { throw new Error("El simbolo de cada unidad de medida debe ser único"); }
+};
+
+// SERVICIOS
 export const crearUnidadMedida = async (unidadMedida: UnidadMedida): Promise<UnidadMedida> => {
 	const unidadMedidaNormalizada: UnidadMedida = {
 		...unidadMedida,
@@ -51,6 +73,18 @@ export const actualizarUnidadMedidaService = async (id: number, lote: Partial<Un
 
 	if (!unidadMedidaActual) {
 		throw new Error("Unidad de medida no encontrada");
+	}
+
+	const cambios: Partial<UnidadMedida> = {};
+
+	if (unidadMedida.nombre !== undefined) {
+		await validarNombre(unidadMedida.nombre);
+		cambios.nombre = unidadMedida.nombre.trim();
+	}
+
+	if (unidadMedida.simbolo !== undefined) {
+		await validarSimbolo(unidadMedida.simbolo);
+		cambios.simbolo = unidadMedida.simbolo.trim();
 	}
 };
 
