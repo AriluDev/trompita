@@ -39,8 +39,23 @@ export const crearUnidadMedida = async (unidadMedida: UnidadMedida): Promise<Uni
 	return await agregarUnidadMedida(unidadMedidaNormalizada);
 };
 
-export const eliminarUnidadMedida = async (nombre: string): Promise<UnidadMedida> => {
-	const unidadMedida: UnidadMedida | undefined = await buscarUnidadMedida(nombre);
+export const actualizarUnidadMedidaService = async (id: number, lote: Partial<UnidadMedida>): Promise => {
+	if (
+		unidadMedida.nombre === undefined &&
+		unidadMedida.simbolo === undefined
+	) {
+		throw new Error("Debes proporcionar al menos un campo para actualizar");
+	}
+
+	const unidadMedidaActual = await buscarUnidadMedida(id);
+
+	if (!unidadMedidaActual) {
+		throw new Error("Unidad de medida no encontrada");
+	}
+};
+
+export const eliminarUnidadMedida = async (id: number): Promise<UnidadMedida> => {
+	const unidadMedida: UnidadMedida | undefined = await buscarUnidadMedida(id);
 	
 	if (!unidadMedida) { throw new Error("Unidad de medida no encontrada") }
 

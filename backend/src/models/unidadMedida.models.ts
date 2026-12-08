@@ -12,10 +12,10 @@ export const listarUnidadesMedida = async (): Promise<UnidadMedida[]> => {
 	return resultado.rows;
 };
 
-export const buscarUnidadMedida = async (nombre: string): Promise<UnidadMedida | undefined> => {
+export const buscarUnidadMedida = async (id: number): Promise<UnidadMedida | undefined> => {
 	const resultado = await pool.query(
-		"SELECT * FROM UNIDAD_MEDIDA WHERE LOWER(Nombre) = LOWER($1)",
-		[nombre]
+		"SELECT * FROM UNIDAD_MEDIDA WHERE Id = $1",
+		[id]
 	);
 
 	return resultado.rows[0];

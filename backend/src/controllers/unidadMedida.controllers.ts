@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 
 import { listarUnidadesMedida, buscarUnidadMedida } from "../models";
-import { crearUnidadMedida, eliminarUnidadMedida } from "../services";
+import { crearUnidadMedida, eliminarUnidadMedida, actualizarUnidadMedidaService } from "../services";
 
 import type { UnidadMedida } from "../models";
 
@@ -99,4 +99,36 @@ export const eliminarUnidadMedidaController = async (
 			mensaje: error instanceof Error ? error.message : "Error al tratar de eliminar la unidad de medida"
 		});
 	}
+};
+
+export const actualizarUnidadMedidaController = async (
+	req: Request,
+	res: Response
+): Promise<void> => {
+  try {
+  	const id = Number(req.params.id);
+    const unidadMedida: Partial<UnidadMedida> = req.body;
+
+    if (!Number.isInteger(id) || id <= 0) {
+    	res.status(400).json({
+      	mensaje: "ID de unidadMedida inválido"
+    	});
+     
+    	return;
+    }
+
+    const respuesta = await actualizarUnidadMedidaService(id, unidadMedida);
+
+    res.status(200).json({
+    	mensaje: "UnidadMedida actualizada correctamente",
+      data: respuesta
+    });
+
+  } catch (error) {
+  	console.error(error);
+
+    res.status(400).json({
+    	mensaje: error instanceof Error ? error.message : "Error al tratar de actualizar la unidad de medida"
+    });
+  }	
 };
