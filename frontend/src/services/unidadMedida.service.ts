@@ -7,8 +7,7 @@ interface ApiResponse<T> {
   data: T;
 }
 
-// Ajusta esta ruta a como esté montada en routes/index.ts del backend
-const BASE = "/unidades-medida";
+const BASE = "/unidadMedida";
 
 export const obtenerUnidadesMedida = async (): Promise<UnidadMedida[]> => {
   const { data } = await api.get<ApiResponse<UnidadMedida[]>>(BASE);
