@@ -8,7 +8,7 @@ export interface Receta {
 }
 
 export const agregarReceta = async (receta: Receta, client: PoolClient): Promise<Receta> => {
-	const resultado = await pool.query(
+	const resultado = await client.query(
 		`INSERT INTO RECETA(Nombre, Rendimiento)
 		 VALUES ($1, $2)
 		 RETURNING *`,
@@ -24,10 +24,10 @@ export const listarRecetas = async (): Promise<Receta[]> => {
 	return resultado.rows;
 };
 
-export const buscarReceta = async (nombre: string): Promise<Receta | undefined> => {
-	const resutado = await pool.query(
-		"SELECT * FROM RECETA WHERE(Nombre) = LOWER($1)",
-		[nombre]
+export const buscarReceta = async (id: number): Promise<Receta | undefined> => {
+	const resultado = await pool.query(
+		"SELECT * FROM RECETA WHERE Id = $1",
+		[id]
 	);
 
 	return resultado.rows[0];
