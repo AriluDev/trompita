@@ -1,9 +1,11 @@
 import { Router } from "express";
 
-import { obtenerPedidosConRecetasController } from "../controllers";
+import { crearPedidoConRecetasController, listarRecetasPedidoController, actualizarRecetasPedidoController } from "../controllers";
 
 const router = Router();
 
-router.get("/", obtenerPedidosConRecetasController);
+router.post("/", crearPedidoConRecetasController);
+router.get("/:id/recetas", listarRecetasPedidoController);
+router.patch("/:id/recetas", actualizarRecetasPedidoController);
 
 export default router;

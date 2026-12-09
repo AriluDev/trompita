@@ -1,71 +1,79 @@
 import { pool } from "../config/database.js";
-import { agregarPedido } from "./pedido.models.js";
+import type { PoolClient } from "pg";
 
-import type { Pedido } from "./pedido.models.js";
-import type { PedidoRecetaDTO, PedidoConRecetasDTO } from "../dtos/pedidoReceta.dtos.js";
+import type {
+    PedidoRecetaDTO,
+    PedidoConRecetasDTO
+} from "../dtos/pedidoReceta.dtos.js";
 
-export const listarPedidosConRecetas = async (): Promise<PedidoConRecetasDTO[]> => {
-	const resultado = await pool.query(
-		`SELECT
-			p.Id AS "id",
-			p.Estado AS "estado",
-			p.FechaEntrega AS "fechaEntrega",
-			JSON_AGG(
-				JSON_BUILD_OBJECT(
-					'id', r.Id,
-					'nombre', r.Nombre,
-					'rendimiento', r.Rendimiento
-				)
-			) AS "recetas"
-		FROM PEDIDO p
-		INNER JOIN RECETA_PEDIDO rp ON p.Id = rp.IdPedido
-		INNER JOIN RECETA r ON rp.IdReceta = r.Id
-		GROUP BY p.Id
-		ORDER BY p.Id`
-	);
+export const agregarRecetasPedido = async (
+    idPedido: number,
+    recetas: PedidoRecetaDTO["recetas"],
+    client: PoolClient
+): Promise<void> => {
 
-	return resultado.rows;
+    for (const receta of recetas) {
+
+        await client.query(
+            `INSERT INTO RECETA_PEDIDO
+                (IdReceta, IdPedido, Cantidad)
+             VALUES ($1, $2, $3)`,
+            [
+                receta.idReceta,
+                idPedido,
+                receta.cantidad
+            ]
+        );
+    }
 };
 
-export const agregarPedidoConRecetas = async (pedido: EntradaPedidoRecetaDTO): Promise<PedidoConRecetasDTO> => {
-	const client = await pool.connect();
+export const listarRecetasPedido = async (
+    idPedido: number
+): Promise<PedidoConRecetasDTO["recetas"]> => {
 
-	try {
-		await client.query("BEGIN");
+    const resultado = await pool.query(
+        `SELECT
+            r.Id AS "idReceta",
+            r.Nombre AS "nombre",
+            r.Rendimiento AS "rendimiento",
+            rp.Cantidad AS "cantidad"
+         FROM RECETA_PEDIDO rp
+         INNER JOIN RECETA r
+            ON r.Id = rp.IdReceta
+         WHERE rp.IdPedido = $1
+         ORDER BY rp.Id`,
+        [idPedido]
+    );
 
-		const nuevoPedido = await agregarPedido(pedido, client);
+    return resultado.rows;
+};
 
-		for (const receta of nuevoPedido.recetas) {
-			await client.query(
-				`INSERT INTO RECETA_PEDIDO(IdReceta, IdPedido)
-				 VALUES ($1, $2)`,
-				 [receta, nuevoPedido.id]
-			);
-		}
+export const actualizarRecetasPedido = async (
+    idPedido: number,
+    recetas: PedidoRecetaDTO["recetas"],
+    client: PoolClient
+): Promise<void> => {
 
-		const resultado = await client.query(
-			`SELECT
-				r.Id AS "id",
-				r.Nombre AS "nombre",
-				r.Rendimiento AS "rendimiento"
-			 FROM RECETA r
-			 INNER JOIN RECETA_PEDIDO rp ON r.Id = rp.IdReceta
-			 WHERE rp.IdPedido = $1`,
-			 [nuevoPedido.id]
-		);
+    await client.query(
+        `DELETE FROM RECETA_PEDIDO
+         WHERE IdPedido = $1`,
+        [idPedido]
+    );
 
-		await client.query("COMMIT");
+    await agregarRecetasPedido(
+        idPedido,
+        recetas,
+        client
+    );
+};
 
-		return {
-			...nuevoPedido,
-			recetas: resultado.rows
-		};
+export const descontarInventarioPedido = async (
+    idPedido: number,
+    client: PoolClient
+): Promise<void> => {
 
-	} catch (error) {
-		await client.query("ROLLBACK");
-		throw error;
-
-	} finally {
-		client.release();
-	}
+    await client.query(
+        `SELECT DESCONTAR_INVENTARIO_PEDIDO($1)`,
+        [idPedido]
+    );
 };

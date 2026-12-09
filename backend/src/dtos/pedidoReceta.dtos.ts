@@ -1,13 +1,19 @@
 import type { Pedido } from "../models/pedido.models.js";
 
-// DTOs de entrada
-export interface PedidoRecetaDTO extends Pedido { recetas: number[] }
+export interface PedidoRecetaDTO {
+    fechaEntrega: string;
+    recetas: {
+        idReceta: number;
+        cantidad: number;
+    }[];
+}
 
-// DTOs de salida
 export interface PedidoConRecetasDTO extends Pedido {
-	receta: {
-		idReceta: number;
-		nombre: string;
-		rendimiento: number;
-	}[]:
+    id: number;
+    recetas: {
+        idReceta: number;
+        nombre: string;
+        rendimiento: number;
+        cantidad: number;
+    }[];
 }
