@@ -29,6 +29,15 @@ VALUES
 	(5, '2027-12-01', '2028-06-01', 2000, 2000, 500),
 	(6, '2027-12-01', '2028-06-01', 3000, 3000, 500);
 
+INSERT INTO MOVIMIENTOS (IdLote, Tipo, Cantidad)
+VALUES
+	(1, 'Suma', 500),
+	(2, 'Suma', 500),
+	(3, 'Suma', 1000),
+	(4, 'Suma', 2000),
+	(5, 'Suma', 2000),
+	(6, 'Suma', 3000);
+
 INSERT INTO INSUMO_RECETA (IdInsumo, IdReceta, Cantidad)
 VALUES
 	(1, 1, 150),
