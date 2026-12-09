@@ -5,7 +5,7 @@ import { listarLotesController, crearLoteController, buscarLoteController, actua
 const router = Router();
 
 router.get("/", listarLotesController);
-router.get("/:codigo", buscarLoteController);
+router.get("/:id", buscarLoteController);
 router.post("/", crearLoteController);
 router.delete("/:id", eliminarLoteController);
 router.patch("/:id", actualizarLoteController);

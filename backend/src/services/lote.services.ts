@@ -106,17 +106,15 @@ export const crearLoteService = async (
             loteNormalizado,
             client
         );
-
         // Registrar el stock inicial como una suma
-        if (nuevoLote.stockActual > 0) {
+        if (Number(nuevoLote.stockActual) > 0) {
 
             await agregarMovimiento({
-                idLote: nuevoLote.id!,
+                idLote: Number(nuevoLote.id),
                 tipo: TipoMovimiento.Suma,
-                cantidad: nuevoLote.stockActual
+                cantidad: Number(nuevoLote.stockActual)
             }, client);
         }
-
         await client.query("COMMIT");
 
         return nuevoLote;
@@ -181,11 +179,20 @@ export const actualizarLoteService = async (
         await client.query("BEGIN");
 
         const resultadoActual = await client.query(
-            `SELECT * FROM LOTE
-             WHERE Id = $1
-             FOR UPDATE`,
-            [id]
-        );
+    			`SELECT
+        			Id AS id,
+        			IdInsumo AS "idInsumo",
+        			Codigo AS codigo,
+        			FechaEntrada AS "fechaEntrada",
+        			FechaVencimiento AS "fechaVencimiento",
+        			CantidadInicial AS "cantidadInicial",
+        			StockActual AS "stockActual",
+        			StockMinimo AS "stockMinimo"
+     	 	 	 FROM LOTE
+     	 	 	 WHERE Id = $1
+     	 	 	 FOR UPDATE`,
+    			[id]
+				);
 
         const loteActual: Lote | undefined = resultadoActual.rows[0];
 
@@ -250,7 +257,7 @@ export const actualizarLoteService = async (
             stockMinimo
         );
 
-        const diferenciaStock = stockActual - Number(loteActual.stockActual);
+        const diferenciaStock = Number(stockActual) - Number(loteActual.stockActual);
 
         const loteActualizado = await actualizarLote(
             id,
@@ -266,7 +273,7 @@ export const actualizarLoteService = async (
                 tipo: diferenciaStock > 0
                     ? TipoMovimiento.Suma
                     : TipoMovimiento.Resta,
-                cantidad: Math.abs(diferenciaStock)
+                cantidad: Number(Math.abs(diferenciaStock))
             }, client);
         }
 

@@ -24,7 +24,15 @@ export const agregarLote = async (
             (IdInsumo, FechaEntrada, FechaVencimiento,
              CantidadInicial, StockActual, StockMinimo)
          VALUES ($1, $2, $3, $4, $5, $6)
-         RETURNING *`,
+         RETURNING
+    			Id AS id,
+    			IdInsumo AS "idInsumo",
+    			Codigo AS codigo,
+    			FechaEntrada AS "fechaEntrada",
+    			FechaVencimiento AS "fechaVencimiento",
+    			CantidadInicial AS "cantidadInicial",
+    			StockActual AS "stockActual",
+    			StockMinimo AS "stockMinimo"`,
         [
             lote.idInsumo,
             lote.fechaEntrada,
