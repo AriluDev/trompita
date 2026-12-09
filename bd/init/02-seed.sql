@@ -38,6 +38,6 @@ VALUES
 	(5, 1, 30),
 	(6, 1, 25);
 
-INSERT INTO RECETA_PEDIDO (IdReceta, IdPedido)
+INSERT INTO RECETA_PEDIDO (IdReceta, IdPedido, Cantidad)
 VALUES
-	(1, 1);
+	(1, 1, 2);

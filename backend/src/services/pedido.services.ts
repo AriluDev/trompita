@@ -5,7 +5,7 @@ import type { Pedido } from "../models";
 export const crearPedidoService = async (pedido: Pedido): Promise<Pedido> => {
 	const pedidoNormalizado: Pedido = {
 		...pedido,
-		estado: pedido.estado.trim(),
+		estado: Estados.Pendiente,
 		fechaEntrega: pedido.fechaEntrega.trim()
 	};
 
@@ -33,4 +33,18 @@ export const crearPedidoService = async (pedido: Pedido): Promise<Pedido> => {
 	}
 
 	return await agregarPedido(pedidoNormalizado);
+};
+
+export const actualizarPedidoService = async (id: number, pedido: Partial<Pedido>): Promise<Pedido> => {
+
+};
+
+export const eliminarPedidoService = async (id: number): Promise<Pedido> => {
+	const pedido = await buscarPedido(id);
+
+	if (!pedido) {
+		throw new Error("Pedido no encontrada");
+	}
+
+	return await quitarPedido(id);
 };
