@@ -5,16 +5,10 @@ export interface PedidoApiRow {
 }
 
 export interface RecetaPedidoApi {
-  id: number;
+  idReceta: number;
   nombre: string;
   rendimiento: number;
-}
-
-export interface PedidoConRecetasApi {
-  id: number;
-  estado: string;
-  fechaEntrega: string;
-  recetas: RecetaPedidoApi[];
+  cantidad: number;
 }
 
 export interface Pedido {
@@ -22,4 +16,14 @@ export interface Pedido {
   estado: string;
   fechaEntrega: string;
   recetas: RecetaPedidoApi[];
+}
+
+export interface RecetaPedidoInput {
+  idReceta: number;
+  cantidad: number;
+}
+
+export interface PedidoConRecetasInput {
+  fechaEntrega: string;
+  recetas: RecetaPedidoInput[];
 }

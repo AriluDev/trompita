@@ -1,6 +1,12 @@
 import { api } from "./api";
 import { obtenerMensajeError } from "../utils/errors";
-import type { Pedido, PedidoApiRow, PedidoConRecetasApi } from "../types/pedido";
+import type {
+  Pedido,
+  PedidoApiRow,
+  PedidoConRecetasInput,
+  RecetaPedidoApi,
+  RecetaPedidoInput,
+} from "../types/pedido";
 
 interface ApiResponse<T> {
   mensaje: string;
@@ -14,34 +20,62 @@ export interface PedidosResultado {
 
 export const obtenerPedidos = async (): Promise<PedidosResultado> => {
   const { data: pedidosResponse } = await api.get<ApiResponse<PedidoApiRow[]>>("/pedido");
-  let pedidosConRecetas: PedidoConRecetasApi[] = [];
-  let advertenciaRecetas: string | null = null;
+  const resultados = await Promise.all(
+    pedidosResponse.data.map(async (pedido) => {
+      try {
+        const { data } = await api.get<ApiResponse<RecetaPedidoApi[]>>(
+          `/pedidoReceta/${pedido.id}/recetas`,
+        );
+        return { pedido, recetas: data.data, error: null };
+      } catch (error: unknown) {
+        return {
+          pedido,
+          recetas: [],
+          error: obtenerMensajeError(
+            error,
+            `No se pudieron cargar las recetas del pedido #${pedido.id}.`,
+          ),
+        };
+      }
+    }),
+  );
 
-  try {
-    const { data } = await api.get<ApiResponse<PedidoConRecetasApi[]>>("/pedidoReceta");
-    pedidosConRecetas = data.data;
-  } catch (error: unknown) {
-    advertenciaRecetas = obtenerMensajeError(
-      error,
-      "No se pudieron cargar las recetas asociadas a los pedidos.",
-    );
-  }
+  const advertencias = resultados
+    .filter((resultado) => resultado.error !== null)
+    .map((resultado) => resultado.error);
+  const pedidos = resultados.map(({ pedido, recetas }): Pedido => ({
+    id: pedido.id,
+    estado: pedido.estado,
+    fechaEntrega: pedido.fechaentrega,
+    recetas,
+  }));
 
-  const recetasPorPedido = new Map<number, PedidoConRecetasApi>();
-  for (const pedido of pedidosConRecetas) {
-    recetasPorPedido.set(pedido.id, pedido);
-  }
+  return {
+    pedidos,
+    advertenciaRecetas: advertencias.length > 0 ? advertencias.join(" ") : null,
+  };
+};
 
-  const pedidos = pedidosResponse.data.map((pedido): Pedido => {
-    const asociado = recetasPorPedido.get(pedido.id);
+export const crearPedidoConRecetas = async (
+  pedido: PedidoConRecetasInput,
+): Promise<void> => {
+  await api.post("/pedidoReceta", pedido);
+};
 
-    return {
-      id: pedido.id,
-      estado: pedido.estado,
-      fechaEntrega: asociado?.fechaEntrega ?? pedido.fechaentrega,
-      recetas: asociado?.recetas ?? [],
-    };
-  });
+export const actualizarRecetasPedido = async (
+  idPedido: number,
+  recetas: RecetaPedidoInput[],
+): Promise<void> => {
+  await api.patch(`/pedidoReceta/${idPedido}/recetas`, { recetas });
+};
 
-  return { pedidos, advertenciaRecetas };
+export const actualizarEstadoPedido = async (
+  idPedido: number,
+  estado: string,
+): Promise<void> => {
+  await api.patch(`/pedido/${idPedido}`, { estado });
+};
+
+export const eliminarPedido = async (idPedido: number): Promise<void> => {
+  await api.delete(`/pedido/${idPedido}`);
 };

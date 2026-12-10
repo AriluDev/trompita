@@ -152,7 +152,7 @@ export default function LoteForm({
           />
         </div>
       </div>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="lote-cantidad-inicial" className="mb-1 block text-sm font-medium">
             Cantidad inicial
@@ -160,8 +160,8 @@ export default function LoteForm({
           <input
             id="lote-cantidad-inicial"
             type="number"
-            min="0.01"
-            step="any"
+            min="1"
+            step="1"
             value={cantidadInicial}
             onChange={(event) => setCantidadInicial(event.target.value)}
             required

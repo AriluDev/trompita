@@ -1,5 +1,13 @@
 import { api } from "./api";
-import type { InsumoReceta, Receta, RecetaApi, RecetaBaseApi } from "../types/receta";
+import type {
+  InsumoDisponible,
+  InsumoReceta,
+  Receta,
+  RecetaApi,
+  RecetaBaseApi,
+  RecetaInput,
+} from "../types/receta";
+import type { UnidadMedida } from "../types/unidadMedida";
 
 interface ApiResponse<T> {
   mensaje: string;
@@ -43,4 +51,35 @@ export const obtenerRecetas = async (): Promise<Receta[]> => {
       })),
     };
   });
+};
+
+export const obtenerInsumosDisponibles = async (): Promise<InsumoDisponible[]> => {
+  const [insumosResponse, unidadesResponse] = await Promise.all([
+    api.get<ApiResponse<{ id: number; idunidadmedida: number; nombre: string }[]>>("/insumo"),
+    api.get<ApiResponse<UnidadMedida[]>>("/unidadMedida"),
+  ]);
+  const simbolosPorUnidad = new Map(
+    unidadesResponse.data.data.map((unidad) => [unidad.id, unidad.simbolo]),
+  );
+
+  return insumosResponse.data.data.map((insumo) => ({
+    id: insumo.id,
+    nombre: insumo.nombre,
+    simboloUnidadMedida: simbolosPorUnidad.get(insumo.idunidadmedida) ?? null,
+  }));
+};
+
+export const crearRecetaConInsumos = async (receta: RecetaInput): Promise<void> => {
+  await api.post("/recetaInsumo", receta);
+};
+
+export const actualizarRecetaConInsumos = async (
+  id: number,
+  receta: RecetaInput,
+): Promise<void> => {
+  await api.patch(`/recetaInsumo/${id}`, receta);
+};
+
+export const eliminarRecetaConInsumos = async (id: number): Promise<void> => {
+  await api.delete(`/recetaInsumo/${id}`);
 };

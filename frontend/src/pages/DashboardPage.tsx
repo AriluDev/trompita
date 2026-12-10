@@ -125,7 +125,7 @@ export default function DashboardPage() {
 
       <section aria-label="Resumen" className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         {tarjetas.map(({ titulo, valor, icono: Icono, color }) => (
-          <div key={titulo} className="rounded-xl border border-masa-200 bg-white p-4">
+          <div key={titulo} className="rounded-xl border border-masa-200 bg-white p-3 sm:p-4">
             <div className={`mb-3 grid size-9 place-items-center rounded-lg ${color}`}>
               <Icono className="size-[18px]" aria-hidden />
             </div>
@@ -136,7 +136,7 @@ export default function DashboardPage() {
       </section>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <section className="rounded-xl border border-masa-200 bg-white p-5">
+        <section className="rounded-xl border border-masa-200 bg-white p-4 sm:p-5">
           <h2 className="font-display text-xl text-cacao-950">Alertas del almacén</h2>
           <p className="mb-4 text-sm text-cacao-500">Lotes vencidos o con stock igual o menor al mínimo.</p>
           <ul className="space-y-2">
@@ -167,19 +167,19 @@ export default function DashboardPage() {
               ))}
           </ul>
           {inventario.error && <p className="text-sm text-frambuesa-700">No se pudieron calcular las alertas.</p>}
-          <Link to="/inventario" className="mt-4 inline-block text-sm font-semibold text-frambuesa-600 hover:underline">
-            Ver inventario
+          <Link to="/lotes" className="mt-4 inline-block text-sm font-semibold text-frambuesa-600 hover:underline">
+            Ver lotes
           </Link>
         </section>
 
-        <section className="rounded-xl border border-masa-200 bg-white p-5">
+        <section className="rounded-xl border border-masa-200 bg-white p-4 sm:p-5">
           <div className="mb-4 flex items-start justify-between gap-3">
             <div>
               <h2 className="font-display text-xl text-cacao-950">Próximos vencimientos</h2>
               <p className="text-sm text-cacao-500">Lotes con fecha de vencimiento más cercana.</p>
             </div>
-            <Link to="/inventario" className="text-sm font-semibold text-frambuesa-600 hover:underline">
-              Ver inventario
+            <Link to="/lotes" className="text-sm font-semibold text-frambuesa-600 hover:underline">
+              Ver lotes
             </Link>
           </div>
           <ul className="divide-y divide-masa-100">
@@ -203,7 +203,7 @@ export default function DashboardPage() {
         </section>
       </div>
 
-      <section className="mt-6 rounded-xl border border-masa-200 bg-white p-5">
+      <section className="mt-6 rounded-xl border border-masa-200 bg-white p-4 sm:p-5">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
             <h2 className="font-display text-xl text-cacao-950">Próximas entregas</h2>
@@ -233,7 +233,7 @@ export default function DashboardPage() {
                   <p className="text-xs text-cacao-500">Entrega el {formatearFecha(pedido.fechaEntrega)}</p>
                 </div>
                 <span className="rounded-full bg-masa-100 px-2.5 py-1 text-xs font-medium">
-                  {pedido.estado}
+                  {pedido.estado === "Terminado" ? "Entregado" : pedido.estado}
                 </span>
               </li>
             ))}

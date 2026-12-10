@@ -31,10 +31,12 @@ export default function Modal({ titulo, abierto, onCerrar, children }: Props) {
         aria-modal="true"
         aria-label={titulo}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-t-2xl bg-white p-6 shadow-xl sm:rounded-2xl"
+        className="max-h-[90dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-2xl bg-white p-4 shadow-xl sm:rounded-2xl sm:p-6"
       >
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-display text-2xl text-cacao-950">{titulo}</h2>
+          <h2 className="min-w-0 break-words font-display text-xl text-cacao-950 sm:text-2xl">
+            {titulo}
+          </h2>
           <button
             onClick={onCerrar}
             aria-label="Cerrar"

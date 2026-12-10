@@ -52,7 +52,7 @@ export default function UnidadesMedidaPage() {
       {cargando && <p className="text-cacao-500">Cargando unidades...</p>}
 
       {!cargando && error && (
-        <div role="alert" className="rounded-xl border border-frambuesa-100 bg-frambuesa-50 p-5">
+        <div role="alert" className="rounded-xl border border-frambuesa-100 bg-frambuesa-50 p-4 sm:p-5">
           <p className="font-medium text-frambuesa-700">{error}</p>
           <Button variante="secundario" className="mt-3" onClick={recargar}>
             <RefreshCw className="size-4" aria-hidden />
@@ -62,7 +62,7 @@ export default function UnidadesMedidaPage() {
       )}
 
       {!cargando && !error && unidades.length === 0 && (
-        <div className="rounded-xl border border-dashed border-masa-200 bg-white p-10 text-center">
+        <div className="rounded-xl border border-dashed border-masa-200 bg-white p-6 text-center sm:p-10">
           <Ruler className="mx-auto size-8 text-cacao-300" aria-hidden />
           <p className="mt-3 font-medium">Aún no tienes unidades de medida</p>
           <p className="text-sm text-cacao-500">Crea la primera para poder registrar tus insumos.</p>

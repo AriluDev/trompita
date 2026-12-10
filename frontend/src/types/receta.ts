@@ -34,3 +34,20 @@ export interface Receta {
   rendimiento: number;
   insumos: InsumoReceta[];
 }
+
+export interface InsumoDisponible {
+  id: number;
+  nombre: string;
+  simboloUnidadMedida: string | null;
+}
+
+export interface InsumoRecetaInput {
+  idInsumo: number;
+  cantidad: number;
+}
+
+export interface RecetaInput {
+  nombre: string;
+  rendimiento: number;
+  insumos: InsumoRecetaInput[];
+}
