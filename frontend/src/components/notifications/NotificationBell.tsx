@@ -1,19 +1,22 @@
 import { useMemo, useState } from "react";
-import { Bell, Check, CheckCheck, X } from "lucide-react";
+import { Bell, Check, CheckCheck, Trash2, X } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import Button from "../ui/Button";
+import Modal from "../ui/Modal";
 import { useInventario } from "../../hooks/useInventario";
 
-const STORAGE_KEY = "trompita:stock-alerts:read:v1";
+const READ_STORAGE_KEY = "trompita:stock-alerts:read:v1";
+const DISMISSED_STORAGE_KEY = "trompita:stock-alerts:dismissed:v1";
 
 interface EstadoLecturas {
   ids: number[];
   error: string | null;
 }
 
-const leerEstadoLecturas = (): EstadoLecturas => {
+const leerIdsGuardados = (storageKey: string): EstadoLecturas => {
   try {
-    const guardado = window.localStorage.getItem(STORAGE_KEY);
+    const guardado = window.localStorage.getItem(storageKey);
     if (!guardado) return { ids: [], error: null };
 
     const datos: unknown = JSON.parse(guardado);
@@ -30,17 +33,17 @@ const leerEstadoLecturas = (): EstadoLecturas => {
   } catch {
     return {
       ids: [],
-      error: "No se pudo recuperar el estado de lectura de las notificaciones.",
+      error: "No se pudo recuperar la configuración de las notificaciones.",
     };
   }
 };
 
-const guardarEstadoLecturas = (ids: number[]): string | null => {
+const guardarIds = (storageKey: string, ids: number[]): string | null => {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
+    window.localStorage.setItem(storageKey, JSON.stringify(ids));
     return null;
   } catch {
-    return "No se pudo guardar el estado de lectura en este navegador.";
+    return "No se pudo guardar la configuración de las notificaciones en este navegador.";
   }
 };
 
@@ -50,7 +53,13 @@ const formatearCantidad = (cantidad: number): string =>
 export default function NotificationBell() {
   const { productos, cargando, error, recargar } = useInventario();
   const [abierto, setAbierto] = useState(false);
-  const [estadoLecturas, setEstadoLecturas] = useState(leerEstadoLecturas);
+  const [estadoLecturas, setEstadoLecturas] = useState(() =>
+    leerIdsGuardados(READ_STORAGE_KEY),
+  );
+  const [estadoDescartes, setEstadoDescartes] = useState(() =>
+    leerIdsGuardados(DISMISSED_STORAGE_KEY),
+  );
+  const [idAlertaPorEliminar, setIdAlertaPorEliminar] = useState<number | null>(null);
 
   const alertas = useMemo(
     () =>
@@ -69,7 +78,15 @@ export default function NotificationBell() {
     [productos],
   );
   const leidos = useMemo(() => new Set(estadoLecturas.ids), [estadoLecturas.ids]);
-  const noLeidos = error ? [] : alertas.filter((alerta) => !leidos.has(alerta.id));
+  const descartados = useMemo(
+    () => new Set(estadoDescartes.ids),
+    [estadoDescartes.ids],
+  );
+  const alertasVisibles = alertas.filter((alerta) => !descartados.has(alerta.id));
+  const alertaPorEliminar = alertas.find((alerta) => alerta.id === idAlertaPorEliminar);
+  const noLeidos = error
+    ? []
+    : alertasVisibles.filter((alerta) => !leidos.has(alerta.id));
 
   const marcarLeida = (id: number) => {
     const alertasActivas = new Set(alertas.map((alerta) => alerta.id));
@@ -78,16 +95,26 @@ export default function NotificationBell() {
     const siguientes = [...actuales, id];
     setEstadoLecturas({
       ids: siguientes,
-      error: guardarEstadoLecturas(siguientes),
+      error: guardarIds(READ_STORAGE_KEY, siguientes),
     });
   };
 
   const marcarTodasLeidas = () => {
-    const siguientes = alertas.map((alerta) => alerta.id);
+    const siguientes = alertasVisibles.map((alerta) => alerta.id);
     setEstadoLecturas({
       ids: siguientes,
-      error: guardarEstadoLecturas(siguientes),
+      error: guardarIds(READ_STORAGE_KEY, siguientes),
     });
+  };
+
+  const confirmarEliminarNotificacion = () => {
+    if (idAlertaPorEliminar === null) return;
+    const siguientes = [...new Set([...estadoDescartes.ids, idAlertaPorEliminar])];
+    setEstadoDescartes({
+      ids: siguientes,
+      error: guardarIds(DISMISSED_STORAGE_KEY, siguientes),
+    });
+    setIdAlertaPorEliminar(null);
   };
 
   return (
@@ -152,9 +179,9 @@ export default function NotificationBell() {
             </div>
           </div>
 
-          {estadoLecturas.error && (
+          {(estadoLecturas.error || estadoDescartes.error) && (
             <p role="status" className="border-b border-masa-100 px-4 py-2 text-xs text-miel-700">
-              {estadoLecturas.error}
+              {estadoLecturas.error || estadoDescartes.error}
             </p>
           )}
 
@@ -179,13 +206,17 @@ export default function NotificationBell() {
             </div>
           )}
 
-          {!cargando && !error && alertas.length === 0 && (
-            <p className="p-4 text-sm text-cacao-500">No hay lotes con stock bajo.</p>
+          {!cargando && !error && alertasVisibles.length === 0 && (
+            <p className="p-4 text-sm text-cacao-500">
+              {alertas.length === 0
+                ? "No hay lotes con stock bajo."
+                : "No tienes notificaciones activas."}
+            </p>
           )}
 
-          {!cargando && !error && alertas.length > 0 && (
+          {!cargando && !error && alertasVisibles.length > 0 && (
             <ul className="max-h-[min(60dvh,24rem)] divide-y divide-masa-100 overflow-y-auto">
-              {alertas.map((alerta) => {
+              {alertasVisibles.map((alerta) => {
                 const estaLeida = leidos.has(alerta.id);
                 const unidad = alerta.simboloUnidad ? ` ${alerta.simboloUnidad}` : "";
                 return (
@@ -230,6 +261,15 @@ export default function NotificationBell() {
                           ) : (
                             <span className="text-xs text-cacao-500">Leída</span>
                           )}
+                          <button
+                            type="button"
+                            onClick={() => setIdAlertaPorEliminar(alerta.id)}
+                            aria-label={`Eliminar notificación de ${alerta.nombreInsumo}`}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-frambuesa-700 hover:text-frambuesa-900"
+                          >
+                            <Trash2 className="size-3.5" aria-hidden />
+                            Eliminar
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -240,6 +280,42 @@ export default function NotificationBell() {
           )}
         </section>
       )}
+
+      <Modal
+        titulo="Eliminar notificación"
+        abierto={idAlertaPorEliminar !== null}
+        onCerrar={() => setIdAlertaPorEliminar(null)}
+      >
+        {alertaPorEliminar && (
+          <>
+            <div className="mb-4 flex justify-center">
+              <span className="grid size-14 place-items-center rounded-full bg-frambuesa-50 text-frambuesa-700">
+                <Trash2 className="size-7" aria-hidden />
+              </span>
+            </div>
+            <p className="text-center text-cacao-700">
+              ¿Eliminar la notificación de <strong>{alertaPorEliminar.nombreInsumo}</strong>?
+            </p>
+            <p className="mt-2 text-center text-sm text-cacao-500">
+              Se ocultará de esta campanita en este navegador. El lote y su información de
+              inventario no se eliminarán.
+            </p>
+            {estadoDescartes.error && (
+              <p role="alert" className="mt-3 rounded-lg bg-frambuesa-50 px-3 py-2 text-sm text-frambuesa-700">
+                {estadoDescartes.error}
+              </p>
+            )}
+            <div className="mt-5 flex justify-end gap-2">
+              <Button variante="secundario" onClick={() => setIdAlertaPorEliminar(null)}>
+                Cancelar
+              </Button>
+              <Button variante="peligro" onClick={confirmarEliminarNotificacion}>
+                Eliminar notificación
+              </Button>
+            </div>
+          </>
+        )}
+      </Modal>
     </div>
   );
 }
