@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Bell, Check, CheckCheck, X } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -6,15 +6,51 @@ import { useInventario } from "../../hooks/useInventario";
 
 const STORAGE_KEY = "trompita:stock-alerts:read:v1";
 
+interface EstadoLecturas {
+  ids: number[];
+  error: string | null;
+}
+
+const leerEstadoLecturas = (): EstadoLecturas => {
+  try {
+    const guardado = window.localStorage.getItem(STORAGE_KEY);
+    if (!guardado) return { ids: [], error: null };
+
+    const datos: unknown = JSON.parse(guardado);
+    if (!Array.isArray(datos)) {
+      throw new Error("Formato de notificaciones guardadas no válido.");
+    }
+
+    return {
+      ids: datos.filter(
+        (id): id is number => typeof id === "number" && Number.isInteger(id) && id > 0,
+      ),
+      error: null,
+    };
+  } catch {
+    return {
+      ids: [],
+      error: "No se pudo recuperar el estado de lectura de las notificaciones.",
+    };
+  }
+};
+
+const guardarEstadoLecturas = (ids: number[]): string | null => {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
+    return null;
+  } catch {
+    return "No se pudo guardar el estado de lectura en este navegador.";
+  }
+};
+
 const formatearCantidad = (cantidad: number): string =>
   new Intl.NumberFormat("es-PE", { maximumFractionDigits: 2 }).format(cantidad);
 
 export default function NotificationBell() {
   const { productos, cargando, error, recargar } = useInventario();
   const [abierto, setAbierto] = useState(false);
-  const [idsLeidos, setIdsLeidos] = useState<number[]>([]);
-  const [lecturasCargadas, setLecturasCargadas] = useState(false);
-  const [errorPersistencia, setErrorPersistencia] = useState<string | null>(null);
+  const [estadoLecturas, setEstadoLecturas] = useState(leerEstadoLecturas);
 
   const alertas = useMemo(
     () =>
@@ -32,58 +68,26 @@ export default function NotificationBell() {
         .sort((a, b) => a.nombreInsumo.localeCompare(b.nombreInsumo, "es")),
     [productos],
   );
-  const leidos = useMemo(() => new Set(idsLeidos), [idsLeidos]);
+  const leidos = useMemo(() => new Set(estadoLecturas.ids), [estadoLecturas.ids]);
   const noLeidos = error ? [] : alertas.filter((alerta) => !leidos.has(alerta.id));
 
-  useEffect(() => {
-    try {
-      const guardado = window.localStorage.getItem(STORAGE_KEY);
-      if (guardado) {
-        const datos: unknown = JSON.parse(guardado);
-        if (!Array.isArray(datos)) {
-          throw new Error("Formato de notificaciones guardadas no válido.");
-        }
-        setIdsLeidos(
-          datos.filter(
-            (id): id is number => typeof id === "number" && Number.isInteger(id) && id > 0,
-          ),
-        );
-      }
-    } catch {
-      setErrorPersistencia("No se pudo recuperar el estado de lectura de las notificaciones.");
-    } finally {
-      setLecturasCargadas(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!lecturasCargadas || cargando || error) return;
-    const alertasActivas = new Set(alertas.map((alerta) => alerta.id));
-    setIdsLeidos((actuales) => {
-      const vigentes = actuales.filter((id) => alertasActivas.has(id));
-      return vigentes.length === actuales.length ? actuales : vigentes;
-    });
-  }, [alertas, cargando, error, lecturasCargadas]);
-
-  useEffect(() => {
-    if (!lecturasCargadas) return;
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(idsLeidos));
-    } catch {
-      setErrorPersistencia("No se pudo guardar el estado de lectura en este navegador.");
-    }
-  }, [idsLeidos, lecturasCargadas]);
-
   const marcarLeida = (id: number) => {
-    setIdsLeidos((actuales) =>
-      actuales.includes(id) ? actuales : [...actuales, id],
-    );
+    const alertasActivas = new Set(alertas.map((alerta) => alerta.id));
+    const actuales = estadoLecturas.ids.filter((idLeido) => alertasActivas.has(idLeido));
+    if (actuales.includes(id)) return;
+    const siguientes = [...actuales, id];
+    setEstadoLecturas({
+      ids: siguientes,
+      error: guardarEstadoLecturas(siguientes),
+    });
   };
 
   const marcarTodasLeidas = () => {
-    setIdsLeidos((actuales) => [
-      ...new Set([...actuales, ...noLeidos.map((alerta) => alerta.id)]),
-    ]);
+    const siguientes = alertas.map((alerta) => alerta.id);
+    setEstadoLecturas({
+      ids: siguientes,
+      error: guardarEstadoLecturas(siguientes),
+    });
   };
 
   return (
@@ -148,9 +152,9 @@ export default function NotificationBell() {
             </div>
           </div>
 
-          {errorPersistencia && (
+          {estadoLecturas.error && (
             <p role="status" className="border-b border-masa-100 px-4 py-2 text-xs text-miel-700">
-              {errorPersistencia}
+              {estadoLecturas.error}
             </p>
           )}
 
