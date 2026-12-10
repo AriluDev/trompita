@@ -1,13 +1,39 @@
-FROM node:26-slim
+#FROM node:26-slim
+
+#WORKDIR /app
+
+#COPY package*.json ./
+
+#RUN npm ci
+
+#COPY . .
+
+#EXPOSE 5173
+
+#CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+
+
+# Compilación
+FROM node:26-slim AS build
 
 WORKDIR /app
 
-COPY package*.json ./
-
+COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 
-COPY . .
+COPY frontend/ ./
 
-EXPOSE 5173
+RUN npm run build
 
-CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+
+# Imagen de producción
+FROM nginx:alpine
+
+COPY --from=build /app/dist /usr/share/nginx/html
+
+COPY nginx/nginx.conf /etc/nginx/conf.d/default.conf
+
+EXPOSE 80 433
+
+CMD ["nginx", "-g", "daemon off;"]
+

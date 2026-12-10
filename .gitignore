@@ -1,2 +1,5 @@
 # No filtren esto que nos hackean toda la base de datos
 .env
+trompita-certs/trompita.crt
+trompita-certs/trompita.key
+dist/

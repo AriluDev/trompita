@@ -51,6 +51,10 @@ export const eliminarInsumoService = async (nombre: string): Promise<Insumo> => 
   	throw new Error("Insumo no encontrado");
   }
 
+	if (insumo.id === undefined) {
+  	throw new Error("El insumo no tiene un ID válido");
+  }
+
   return await quitarInsumo(insumo.id);
 };
 

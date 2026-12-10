@@ -30,9 +30,16 @@ export const obtenerUnidadMedida = async (
 	res: Response
 ): Promise<void> => {
 	try {
-		const nombre: string = req.params.nombre;
+		const id = Number(req.params.id);
 
-		const unidadMedida = await buscarUnidadMedida(nombre);
+		if (!Number.isInteger(id) || id <= 0) {
+    	res.status(400).json({
+        	mensaje: "ID de unidad de medida inválido"
+    	});
+    	return;
+		}
+
+		const unidadMedida = await buscarUnidadMedida(id);
 
 		if (!unidadMedida) {
 			res.status(404).json({
@@ -84,10 +91,17 @@ export const eliminarUnidadMedidaController = async (
 	res: Response
 ): Promise<void> => {
 	try {
-		const { nombre } = req.params;
+		const id = Number(req.params.id);
 
-		const respuesta = await eliminarUnidadMedida(nombre);
+		if (!Number.isInteger(id) || id <= 0) {
+    		res.status(400).json({
+        		mensaje: "ID de unidad de medida inválido"
+    		});
+    		return;
+		}
 
+		const respuesta = await eliminarUnidadMedida(id);
+		
 		res.status(200).json({
 			mensaje: "Unidad de medida eliminada",
 			data: respuesta

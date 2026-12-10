@@ -9,7 +9,7 @@ import pedidoRecetaRoutes from "./pedidoReceta.routes.js";
 import recetaRoutes from "./receta.routes.js";
 import recetaInsumoRoutes from "./recetaInsumo.routes.js";
 
-const router = new Router();
+const router = Router();
 
 router.use("/insumo", insumoRoutes);
 router.use("/unidadMedida", unidadMedidaRoutes);

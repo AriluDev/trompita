@@ -104,15 +104,21 @@ export const crearPedidoConRecetasService = async (
             } as Pedido,
             client
         );
+			
+				const idPedido = nuevoPedido.id;
+
+				if (idPedido === undefined) {
+    			throw new Error("No se pudo obtener el ID del pedido creado");
+				}
 
         await agregarRecetasPedido(
-            nuevoPedido.id!,
+            idPedido,
             datos.recetas,
             client
         );
 
         const recetas = await listarRecetasPedidoConClient(
-            nuevoPedido.id!,
+            idPedido,
             client
         );
 
@@ -120,6 +126,7 @@ export const crearPedidoConRecetasService = async (
 
         return {
             ...nuevoPedido,
+            id: idPedido,
             recetas
         };
 

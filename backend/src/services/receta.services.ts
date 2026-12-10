@@ -1,16 +1,25 @@
+import { pool } from "../config/database.js";
+
 import { agregarReceta, actualizarReceta, quitarReceta, listarRecetas, buscarReceta } from "../models";
 
 import type { Receta } from "../models";
 
 // VALIDACIONES REUTILIZABLES
-const validarNombre = async (nombre: string): Promise<void> => {
+const validarNombre = async (
+	nombre: string,
+	idExcluir?: number
+): Promise<void> => {
 	const recetas: Receta[] = await listarRecetas();
 
 	const existe = recetas.some(
-		receta => receta.nombre.trim().toLowerCase() === nombre.toLowerCase()
+		receta =>
+			receta.nombre.trim().toLowerCase() === nombre.trim().toLowerCase() &&
+			receta.id !== idExcluir
 	);
 
-	if (existe) { throw new Error("Ya existe una receta con el mismo nombre"); }
+	if (existe) {
+		throw new Error("Ya existe una receta con el mismo nombre");
+	}
 };
 
 const validarRendimiento = async (rendimiento: number): Promise<void> => {
@@ -47,31 +56,50 @@ export const crearRecetaService = async (receta: Receta): Promise<Receta> => {
 		...receta,
 		nombre,
 		rendimiento
-	}
+	};
 
-	return await agregarReceta(recetaNormalizada);
+	const client = await pool.connect();
+
+	try {
+  	return await agregarReceta(recetaNormalizada, client);
+  } finally {
+  	client.release();
+  }	
 };
 
-export const actualizarRecetaService = async (id: number, receta: Partial<Receta>): Promise<Receta> => {
+export const actualizarRecetaService = async (
+	id: number,
+	receta: Partial<Receta>
+): Promise<Receta> => {
 	if (
 		receta.nombre === undefined &&
 		receta.rendimiento === undefined
-	) { throw new Error("Debes proporcionar al menos un campo para actualizar"); }
-	
+	) {
+		throw new Error("Debes proporcionar al menos un campo para actualizar");
+	}
+
 	const recetaActual = await buscarReceta(id);
 
-	if (!recetaActual) { throw new Error("Receta no encontrada"); }
+	if (!recetaActual) {
+		throw new Error("Receta no encontrada");
+	}
 
 	const cambios: Partial<Receta> = {};
 
 	if (receta.nombre !== undefined) {
-		await validarNombre(receta.nombre);
-		cambios.nombre = receta.nombre;
+		const nombre = receta.nombre.trim();
+
+		if (!nombre) {
+			throw new Error("El nombre de la receta es obligatorio");
+		}
+
+		await validarNombre(nombre, id);
+		cambios.nombre = nombre;
 	}
 
 	if (receta.rendimiento !== undefined) {
 		await validarRendimiento(receta.rendimiento);
-		cambios.rendimiento = receta.rendimiento
+		cambios.rendimiento = receta.rendimiento;
 	}
 
 	return actualizarReceta(id, cambios);
@@ -86,3 +114,4 @@ export const eliminarRecetaService = async (id: number): Promise<Receta> => {
 
 	return await quitarReceta(id);
 };
+

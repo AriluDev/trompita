@@ -68,7 +68,7 @@ export const eliminarRecetaController = async (
 	res: Response
 ): Promise<void> => {
 	try {
-		const { id } = req.params;
+		const id = Number(req.params.id);
 
 		const respuesta = await eliminarRecetaService(id);
 
@@ -112,7 +112,7 @@ export const buscarRecetaController = async (
 	res: Response
 ): Promise<void> => {
 	try {
-		const id: number = req.params.id;
+		const id: number = Number(req.params.id);
 
 		const receta = await buscarReceta(id);
 

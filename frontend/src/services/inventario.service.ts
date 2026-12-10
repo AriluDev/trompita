@@ -7,7 +7,6 @@ import type {
   LoteInput,
   LoteApiRow,
   LoteInventario,
-  ProductoInventario,
 } from "../types/inventario";
 
 interface ApiResponse<T> {

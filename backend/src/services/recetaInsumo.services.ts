@@ -2,7 +2,7 @@ import { agregarRecetaConInsumos, listarRecetasConInsumos, buscarRecetaConInsumo
 
 import type { RecetaInsumoDTO, RecetaConInsumosDTO } from "../dtos/recetaInsumo.dtos.js";
 
-import type { Insumo } from "../models";
+import type { Receta, Insumo } from "../models";
 
 // VALIDACIONES REUTILIZABLES
 const validarInsumos = async (insumos: RecetaInsumoDTO["insumos"]): Promise<void> => {

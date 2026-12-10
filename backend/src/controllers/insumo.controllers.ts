@@ -64,7 +64,14 @@ export const eliminarInsumoController = async (
 	res: Response
 ): Promise<void> => {
 	try {
-		const { nombre } = req.params;
+		const nombre = req.params.nombre;
+
+		if (typeof nombre !== "string") {
+      res.status(400).json({
+        mensaje: "Nombre de insumo inválido"
+      });
+      return;
+    }
 
 		const respuesta = await eliminarInsumoService(nombre);
 
@@ -107,7 +114,14 @@ export const obtenerInsumoController = async (
 	res: Response
 ): Promise<void> => {
 	try {
-		const nombre: string = req.params.nombre;
+		const nombre = req.params.nombre;
+
+		if (typeof nombre !== "string") {
+      res.status(400).json({
+        mensaje: "Nombre de insumo inválido"
+      });
+      return;
+    }
 
 		const insumo = await buscarInsumo(nombre);
 
